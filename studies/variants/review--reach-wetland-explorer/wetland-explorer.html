@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沿水 · 湿地漫游</title>
+<style>
+:root{color-scheme:dark;--bg:#101819;--panel:#172323;--line:#314140;--muted:#a7b8b0;--text:#f2ede0;--accent:#ead4ac;--water:#202d2b;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% -8%,#293735,transparent 60%),var(--bg);color:var(--text)}
+main{max-width:1536px;padding:clamp(12px,2vw,24px);margin:0 auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:3px 0 14px}
+.tag{font-size:11px;color:var(--accent);letter-spacing:.17em}.simple{font-size:12px;color:var(--muted)}
+h1{letter-spacing:.055em;font-weight:650;font-size:clamp(27px,4vw,46px);line-height:1;margin:7px 0 0;font-family:serif}
+button,select{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:5px;background:#243332;min-height:34px;padding:4px 10px}
+button{cursor:pointer}button:hover,[aria-pressed=true]{background:#48503d;color:#fff0d1;border-color:#ac926e}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #f1cf98;outline-offset:2px}
+button[disabled]{opacity:.4;cursor:not-allowed}input[type=range]{min-width:96px;accent-color:#d6bb8e}
+[hidden]{display:none!important}.modes{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:end}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,285px);gap:12px;align-items:start}
+#screen{aspect-ratio:16/9;position:relative;border:1px solid #465653;background:#22302f;overflow:hidden;min-width:0}
+#screen canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#screen canvas[data-drag="true"]{cursor:grabbing}
+#badge,#notice,#crosshair{position:absolute;z-index:1;pointer-events:none}
+#badge{left:10px;top:10px;padding:5px 9px;border-radius:4px;background:#14201ed8;border:1px solid #77745c;color:#ffebc7;font-size:12px}
+#notice{inset:43% 8% auto;padding:14px;background:#182320f5;border:1px solid var(--line);text-align:center}
+#crosshair{top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:21px;text-shadow:0 0 5px #111}
+.controls{border:1px solid var(--line);padding:12px;background:var(--panel);border-radius:5px}
+.controls h2{font-size:14px;font-weight:600;margin:1px 0 10px;color:var(--accent)}
+.cluster{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.row label,.copy,.control-status{font-size:12px;color:var(--muted)}.row select{width:100%}
+.copy{line-height:1.56;margin:8px 0}
+#place-now,#replay,#film-play{background:#5b513b;border-color:#977b57}
+#action-here{width:100%;text-align:left}.control-status{margin-top:9px;min-height:1.4em;line-height:1.45}
+.speed label{font-size:12px;color:var(--muted);width:100%}.speed input{flex:1}output{font-variant-numeric:tabular-nums}
+.quick{justify-content:space-between;margin:6px 0}.quick button{font-size:11px;min-height:27px}
+#action-time,#film-time{width:100%}.rack{display:flex;gap:6px;margin-top:7px;justify-content:space-between}
+.help{display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:8px}.help .cluster{justify-content:flex-end}
+kbd{background:#24322b;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:#fff0d1;margin-right:2px}
+.footnotes{padding:8px 0 14px;border-bottom:1px solid var(--line)}.footnotes summary{cursor:pointer;color:var(--accent);font-size:13px}a{color:var(--accent);text-underline-offset:3px}code{overflow-wrap:anywhere}
+#touch-pad{display:none}
+@media(max-width:840px){.workspace{grid-template-columns:minmax(0,1fr)}h1{font-size:31px}.help{align-items:flex-start}.modes{justify-content:start}.controls{padding:12px}}
+@media(pointer:coarse){#touch-pad{display:flex}.help .cluster{justify-content:start}#pointer{display:none}}
+@media(max-width:500px){header{align-items:start;flex-direction:column;gap:10px}.help{display:block}.help .cluster{margin:7px 0}.simple{line-height:1.5}}
+</style>
+</head><body><main>
+<header><div><div class="tag">沿水 / 湿地观察</div><h1>沿水 · 湿地漫游</h1></div>
+<nav class="modes" aria-label="观看方式"><button id="mode-free" type="button" aria-pressed="true">自由漫游</button><button id="mode-director" type="button" aria-pressed="false">导演完整版</button><span class="simple">单文件 · 离线</span></nav></header>
+<div class="workspace">
+<div>
+<div id="screen"><div id="badge">自由漫游</div><div id="crosshair" hidden>＋</div><div id="notice" role="status">正在搭建湿地…</div></div>
+<div class="help" id="roam-help"><span class="simple"><kbd>W A S D</kbd> 移动　<kbd>Q E</kbd> 升降　拖动转向　滚轮缩放　点鸟选择</span>
+<div class="cluster"><button id="pointer" type="button" title="进入后按 Esc 释放鼠标">锁定鼠标</button><button id="home" type="button">回入口</button><label class="simple">画布 <select id="quality"><option value="balanced">清晰</option><option value="native">2K 上限</option><option value="light">轻量</option></select></label></div></div>
+<div id="touch-pad" class="cluster" aria-label="触屏移动"><button data-move="KeyW">前</button><button data-move="KeyS">后</button><button data-move="KeyA">左</button><button data-move="KeyD">右</button><button data-move="KeyQ">升</button><button data-move="KeyE">降</button></div>
+</div>
+<aside class="controls" id="roam-panel" aria-label="地点与动作">
+<h2>去哪里看</h2><div class="row"><label for="place">沿河定位</label><select id="place"></select></div>
+<div class="cluster"><button id="place-now" type="button">前往地点</button><button id="action-here" type="button">前往所选动作的站位</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<h2>让一只鸟表演</h2>
+<div class="row"><label for="actor">选鸟（也可直接点画面里的鸟）</label><select id="actor"></select></div>
+<div class="row"><label for="action">动作</label><select id="action"></select></div>
+<p class="copy" id="action-note"></p>
+<div class="cluster"><button id="replay" type="button">重播</button><button id="pause-action" type="button">播放</button><button id="reset-action" type="button">回动作开头</button><button id="idle-action" type="button">归回待机</button></div>
+<div class="rack simple"><label for="action-time">动作进度</label><output id="action-elapsed">0.00 秒</output></div>
+<input id="action-time" type="range" min="0" max="10" step="0.01" value="0">
+<div class="speed cluster"><label for="action-rate">只改这个动作的速度</label><input id="action-rate" type="range" min=".05" max="3" step=".05" value="1"><output id="rate-label">1×</output></div>
+<div class="quick cluster" aria-label="常用速度"><button type="button" data-rate=".5">0.5×</button><button type="button" data-rate="1">1×</button><button type="button" data-rate="2">2×</button><button type="button" data-rate="3">3×</button></div>
+<div class="control-status" id="action-status" aria-live="polite"></div>
+</aside>
+<aside class="controls" id="film-panel" hidden aria-label="导演完整版控制">
+<h2>导演完整版</h2><p class="copy">固定预设镜头，含水滴掠过到鸟眼的转焦。回到漫游时，会还原你的机位与各鸟动作。</p>
+<div class="cluster"><button id="film-play" type="button">播放</button><button id="film-restart" type="button">从头播放</button></div>
+<div class="rack simple"><label for="film-time">影片进度</label><output id="film-elapsed"></output></div><input id="film-time" type="range" min="0" step=".01" value="0">
+<div class="row"><label for="chapter">章节点</label><select id="chapter"></select></div>
+<div class="row"><label for="film-rate">导演播放速度</label><select id="film-rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+<div class="cluster" id="sound-controls" hidden><button id="score-toggle" type="button">静音</button><span class="simple" id="score-status"></span></div>
+<p class="copy" id="sound-note">本地嵌入原混音；画面和声音同步。</p>
+<details class="footnotes"><summary>本机导出 MP4</summary><p class="copy">用下方脚本逐帧导出。它直接读取此 HTML 的导演机位与嵌入音轨，不是屏幕录制。默认 2560×1440 / 60 帧，时间由电脑决定。</p><p class="copy">保存脚本，进入两文件所在目录；需本机 Chrome、Python、Playwright、FFmpeg。</p><code>python3 export-wetland-film.py "沿水-导演完整版与湿地漫游-离线.html"</code><p class="copy">先试短段可再加 <code>--start 50 --end 54</code>。</p><a id="export-guide" download="export-wetland-film.py">保存导出脚本</a></details>
+</aside>
+</div>
+<details class="footnotes"><summary>漫游与导演完整版有什么不同？</summary><p class="copy">漫游可以换视角、给每只鸟设置自己的动作和速度。跑到另一段岸线的动作会从原地点开始，只有点「前往」才会移动你的镜头。表演中的两只鸟可以同时继续。地面、水面和桥面有最低视线约束，树干与石面会阻挡；不要把环境当做人类行走模拟。导演完整版的镜头和景深不会套在漫游机位上。</p></details>
+<p class="copy"><a id="credits-link" download="沿水-声场署名与许可-非商业.txt">下载独立录音署名与许可</a></p>
+</main><!-- INLINE_DIRECTOR_SCORE -->
+<script type="module" src="/src/reach/explorer/main.ts"></script></body></html>

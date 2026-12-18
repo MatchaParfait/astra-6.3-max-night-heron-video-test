@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沿水 · 夜鹭高画质整合 R1</title>
+<style>
+:root{color-scheme:dark;background:#101a1c;color:#ecede5;font-family:system-ui,-apple-system,sans-serif;--dim:#a6b4af;--line:#34443e;--gold:#d0b48b}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,3.2vw,42px) 13px}main{max-width:1140px;margin:auto}header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}h1{font:600 clamp(24px,5vw,34px)/1.13 Georgia,"Songti SC",serif;margin:.2rem 0}.title{font-size:12px;letter-spacing:.18em;color:var(--gold)}header p{margin:0;color:var(--dim);font-size:13px;text-align:right}#screen{width:100%;aspect-ratio:16/9;background:#111a1b;border:1px solid var(--line);overflow:hidden;border-radius:4px}canvas{display:block;width:100%;height:100%}#notice:empty{display:none}.player,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.player{margin:11px 0}.player input{flex:1;accent-color:var(--gold);min-width:100px}button,select{font:inherit;color:inherit;border:1px solid var(--line);background:#20312c;border-radius:4px;padding:6px 10px;cursor:pointer}button:hover,select:hover,button[aria-current="true"]{border-color:var(--gold)}#play{min-width:65px}output{color:var(--dim);font:12px ui-monospace,monospace;min-width:110px}nav button{font-size:12px;background:transparent}small{display:block;color:var(--dim);font-size:13px;line-height:1.65;margin-top:12px}
+</style>
+<main>
+<header><div><div class="title">夜鹭 / 高画质整合 R1</div><h1>沿水</h1></div><p>一镜 · 全路线审片<br>当前排演 3:58 · 无声视觉版</p></header>
+<div id="screen"></div>
+<p id="notice" role="status"></p>
+<div class="player"><button id="play">播放</button><input id="scrub" type="range" min="0" step=".02" value="0" aria-label="片内时间"><output id="time">00:00.00 / 03:58</output><select id="speed" aria-label="倍速"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+<nav id="chapters" aria-label="路线检查点"></nav>
+<small>从林冠走到外岸，绕桥端再入内湾。已接新成人羽衣、4 号错相抖翅与分区地表光材；供逐场审片，不是最终母版。追加 ?review=1 可轻量看片，?classic-look 可比较旧成人羽衣。</small>
+</main>
+<script type="module" src="/src/feature/previs.ts"></script>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沿水 · 翼间｜原机位 A/B</title>
+<style>
+:root{color-scheme:dark;--paper:#eeeae0;--brass:#e9c69a;--dim:#9eafad;--stroke:#3d4e4d}
+*{box-sizing:border-box}body{margin:0;background:#0b1518;color:var(--paper);font:15px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(94vw,1550px,calc((100svh - 188px)*16/9));min-width:min(94vw,620px);margin:clamp(12px,2.8vh,28px) auto 0}
+header,.tools,.bar,.dual{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+h1{font:600 clamp(23px,3.1vw,34px)/1.2 "Songti SC",STSong,serif;letter-spacing:.07em;margin:0}
+h1 i{font-size:.86em;font-weight:400;color:var(--brass);font-style:normal}
+#screen{overflow:hidden;background:#132329;position:relative;aspect-ratio:16/9;width:100%;outline:1px solid #364344}#wait{position:absolute;left:0;right:0;top:45%;text-align:center;color:var(--brass);padding:0 12px}
+canvas{width:100%;height:100%;display:block;transform-origin:0 0}
+#screen[data-detail=tips] canvas{transform:translate(-58%,0) scale(2.5)}
+#screen[data-detail=drops] canvas{transform:translate(-72%,-114%) scale(2.5)}
+button,select{font:inherit;padding:6px 13px;color:var(--paper);border:1px solid var(--stroke);background:#152529;border-radius:5px;cursor:pointer;min-height:36px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--brass)}:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.dual{gap:0;font-size:14px}.dual button{background:none;color:var(--dim);padding-inline:17px;font-weight:550;font-variant-numeric:tabular-nums}
+.dual button:first-child{border-radius:6px 0 0 6px}.dual button+button{border-radius:0 6px 6px 0;margin-left:-1px}
+.dual button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#102023}
+.bar{margin:12px 0 9px}.tools{color:var(--dim);font-size:13px;flex-wrap:wrap;padding-bottom:12px}
+.tools button{font:inherit;min-height:30px;padding:4px 10px;border:0;background:#1b2c2f;color:#e5cfaf}
+.tools span{margin-left:auto}output{font-variant-numeric:tabular-nums;font-size:14px;color:var(--paper)}input[type=range]{flex:1 1 auto;width:0;min-width:52px;accent-color:var(--brass);cursor:pointer}
+@media(max-width:660px){header{gap:8px}button,select,.dual button{font-size:13px;padding:5px 9px}.tools span{margin-left:0;width:100%}.bar{gap:6px}output{font-size:12px}main{margin-top:14px}}
+</style></head>
+<body><main>
+<header><h1>沿水 <i>· 翼间</i></h1>
+<div class="dual" role="group" aria-label="同机位切换"><button type="button" id="base" aria-pressed="false">A　原画</button><button type="button" id="lit" aria-pressed="true">B　水珠与羽缘</button></div></header>
+<div id="screen"><span id="wait">正在载入河岸…</span></div>
+<div class="bar"><button type="button" id="play">播放</button><input id="scrub" type="range" aria-label="原片时间" min="123.6" max="129.6" step="0.001" value="126.88">
+<output id="time">02:06.88</output>
+<select id="rate" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+<div class="tools"><button type="button" id="replay">从头播放 6 秒</button><button type="button" id="water">水珠 02:04.74</button><button type="button" id="peak">羽缘 02:06.88</button><button type="button" id="zoom" aria-pressed="false">放大细节</button>
+<span>先看脚边的水珠，再看翻亮的飞羽尖。　A / B 切换 · 无声</span></div>
+</main><script type="module" src="/src/reach/bridge-spark-study.ts"></script></body></html>

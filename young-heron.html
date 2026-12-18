@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜鹭 · 幼羽与成羽</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193b39;--sub:#4e6360;--rule:#b8c3bc;--paper:#edf0e9;--ochre:#894722}
+html,body{margin:0;min-width:310px;color:var(--ink);background:var(--paper);font:15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{min-height:490px;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:clamp(15px,2vw,32px) 4vw;gap:16px}
+header{border-bottom:1px solid var(--rule)}
+h1{font:600 clamp(25px,2.3vw,42px)/1.2 "Songti SC","Noto Serif CJK SC",serif;margin:0;letter-spacing:.06em}
+i{font:italic 17px/1.5 Georgia,serif;color:var(--sub);letter-spacing:.01em}
+.lead{display:flex;align-items:baseline;gap:20px}
+nav,.slider{display:flex;align-items:center;gap:5px}
+button{border:1px solid transparent;font:inherit;padding:8px 14px;color:inherit;border-radius:6px;cursor:pointer;background:none;white-space:nowrap}
+button:hover{background:#d6dfd7}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #aa5726;outline-offset:2px}
+#reset{border-color:var(--rule);margin-left:10px}
+main{min-width:0;min-height:0;position:relative;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;background:linear-gradient(#d6e0d9,#e7e8df 61%,#d5d9ce)}
+main>section{display:grid;grid-template-rows:auto minmax(0,1fr);position:relative;min-height:0}
+section+section{border-left:1px solid var(--rule)}
+h2{margin:0;padding:clamp(13px,2.1vw,34px) 4vw 4px;font-size:clamp(18px,1.52vw,26px);font-weight:600;line-height:1.4;display:flex;gap:14px;align-items:baseline}
+strong{font:500 15px ui-monospace,monospace;letter-spacing:.05em;display:inline-block;color:var(--sub)}
+#young strong,#young h2{color:var(--ochre)}
+small{font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--sub)}
+figure{margin:0 0 1.8vh}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+[hidden]{display:none!important}
+footer{display:grid;grid-template-columns:auto auto minmax(190px,1fr);column-gap:clamp(18px,3vw,62px);row-gap:12px;border-top:1px solid var(--rule)}
+footer b,.slider label{font-weight:500;color:var(--sub);margin-right:5px}
+.slider input{flex:1;min-width:50px;max-width:280px;accent-color:var(--ochre);cursor:pointer;margin:0}
+output{font:500 14px ui-monospace,monospace;color:var(--ochre);min-width:4ch;text-align:right}
+#status{position:absolute;align-self:center;justify-self:center;font-size:15px;color:var(--sub);text-align:center}
+@media(max-width:1180px){
+ body{font-size:14px}button{padding:8px 10px}.lead{gap:10px}footer{column-gap:14px}
+ h2{font-size:20px}i{font-size:14px}
+}
+@media(max-width:980px){
+ footer{grid-template-columns:auto auto;justify-content:center;column-gap:4vw}
+ .slider{grid-column:1/-1;justify-content:center}.slider input{max-width:72vw}
+ .lead{display:block}header small{display:none}
+}
+@media(max-width:690px){
+ header,footer{padding:12px 4vw;gap:8px}
+ .lead i,h2 small,footer b{display:none}
+ h1{font-size:21px}#reset{margin-left:1px}
+ button{padding:7px 9px}
+ main{grid-auto-columns:auto;grid-auto-flow:row;grid-auto-rows:1fr}
+ section+section{border-left:none;border-top:1px solid var(--rule)}
+ h2{font-size:17px;padding:8px 4vw 0;gap:9px}strong{font-size:13px}figure{margin-bottom:.75vh}
+ footer{display:flex;flex-direction:column;gap:5px}
+ .slider{width:min(94%,450px);padding:6px 0}.slider input{max-width:none}
+}
+@media(max-width:435px){header{align-items:center;flex-direction:column;padding:9px;gap:6px}h1{font-size:19px}button{padding:5px 10px}footer{padding:8px;gap:4px}}
+@media(max-height:545px) and (orientation:landscape){
+ body{min-height:300px}header,footer{padding:7px 2vw;gap:5px}
+ h1{font-size:19px}h2{font-size:16px;padding:5px 3vw 0}h2 small,i,footer b,header small{display:none}
+ main{grid-auto-flow:column;grid-auto-columns:1fr}section+section{border-top:none;border-left:1px solid var(--rule)}
+ footer{display:grid;grid-template-columns:auto auto;justify-content:space-around}.slider{width:100%}
+ button{padding:4px 9px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="lead"><h1>夜鹭 · 幼羽与成羽</h1><i>Nycticorax nycticorax</i></div>
+ <nav aria-label="对照设置"><small>拖动旋转</small><button id="pair" aria-pressed="true">并排对照</button><button id="solo" aria-pressed="false">只看幼羽</button><button id="reset">复位</button></nav>
+</header>
+<main>
+ <section id="young"><h2><strong>06</strong>年轻夜鹭 · 幼羽型<small>琥珀眼、胸前纵纹、浅色翼斑</small></h2><figure></figure></section>
+ <section id="adult"><h2><strong>01</strong>成鸟 · 双白<small>红眼、白颈、灰翼与长白冠羽</small></h2><figure></figure></section>
+ <span id="status">正在准备三维模型…</span>
+</main>
+<footer>
+ <nav aria-label="相机视角"><b>视角</b><button data-view="side">侧面</button><button data-view="hero">斜前</button><button data-view="front">正面</button><button data-view="back">后侧</button><button data-view="face">头部</button></nav>
+ <nav aria-label="身体姿态"><b>姿态</b><button data-pose="tuck">缩颈</button><button data-pose="upright">直立</button><button data-pose="reach">探颈</button><button data-pose="fan">展翼</button></nav>
+ <div class="slider"><label for="neck">伸颈</label><input type="range" id="neck" min="0" max="100" value="0"><output for="neck" id="length">0%</output></div>
+</footer>
+<script type="module" src="/src/review-young.ts"></script>
+</body>
+</html>

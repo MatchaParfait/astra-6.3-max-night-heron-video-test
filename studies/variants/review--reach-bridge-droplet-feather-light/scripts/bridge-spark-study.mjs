@@ -1,0 +1,13 @@
+import {build} from 'esbuild';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
+const page=await readFile('bridge-spark-study.html','utf8'),license=await readFile('node_modules/three/LICENSE','utf8');
+const {outputFiles:[js]}=await build({entryPoints:['src/reach/bridge-spark-study.ts'],format:'iife',target:'es2020',bundle:true,minify:true,write:false,legalComments:'inline'});
+const entry='<script type="module" src="/src/reach/bridge-spark-study.ts"></script>';
+if(!page.includes(entry))throw Error('Entry point missing');
+const doc=page.replace(entry,()=>'<script>'+js.text.replaceAll('</script','<\\/script')+'</script>')+'\n<!-- '+license+' -->';
+await mkdir('artifacts',{recursive:true});
+const path='artifacts/沿水-翼间-水珠与飞羽AB.html';
+await writeFile(path,doc);console.log(path,Buffer.byteLength(doc),createHash('sha256').update(doc).digest('hex'));

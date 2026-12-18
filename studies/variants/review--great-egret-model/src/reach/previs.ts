@@ -1,0 +1,157 @@
+import * as T from 'three';
+import {clamp} from '../pose';
+import {applyAdultFeatherFinish} from '../adult-feather-finish';
+import {frameReachCast} from './sequence-cast';
+import {makeExpandedTerrain} from './terrain';
+import {bridgeAudio} from './bridge-audio';
+import {makeSwimWake} from './swim-wake';
+import {createReachSwimmer} from './swimmer';
+import {createCrownBreeze} from '../feature/crown-breeze';
+import {reachCameraAt,reachRecoil,REACH_RUNTIME,REACH_CHAPTERS,RIVER_KEY} from './route';
+
+const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const byId=<E extends HTMLElement>(n:string)=>document.getElementById(n) as E;
+const flags=new URLSearchParams(location.search);
+const research=flags.has('pose-only');
+const screening=document.documentElement.dataset.release==='screening';
+const art=flags.has('art')||(screening&&!flags.has('block'));
+const acting=flags.has('acting')||(screening&&!flags.has('stand-in'));
+const stage=byId('screen'),toggle=byId<HTMLButtonElement>('play'),dial=byId<HTMLInputElement>('scrub');
+const output=byId<HTMLOutputElement>('time'),choice=byId<HTMLSelectElement>('rate');
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(39,16/9,.06,250);
+
+try{
+ const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+ stage.append(renderer.domElement);
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.10;
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const key=new T.DirectionalLight(0xffdfb4,2.92);
+ key.castShadow=true;key.shadow.mapSize.set(art?3072:1280,art?2048:1024);
+ Object.assign(key.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:.10,far:88});
+ key.shadow.normalBias=.013;key.shadow.bias=-.00011;key.shadow.camera.updateProjectionMatrix();
+ scene.add(key,key.target,new T.HemisphereLight(0xdce9f3,0x6e6756,1.07));
+ scene.fog=new T.Fog(0x879198,23.0,115.0);
+ const direction=v(...RIVER_KEY).normalize().multiplyScalar(30);
+ const testSwim=byId<HTMLButtonElement>('swim-ab');
+ const release33=document.documentElement.dataset.cut==='r33';
+ const featherFinish=release33&&!flags.has('no-feather-finish')?applyAdultFeatherFinish:undefined;
+ const wake=acting&&(testSwim||((release33||flags.has('swim'))&&!flags.has('no-swim')))?makeSwimWake():undefined;
+ let showSwim=!flags.has('no-swim');
+ const distance=makeExpandedTerrain(scene,{detail:art?'art':'block',disturbance:wake?.effect});
+ const actors=frameReachCast(scene,distance.groundY,distance.footingY,acting,featherFinish);
+ const breeze=createCrownBreeze(actors.sites);
+ const swimmer=wake?createReachSwimmer(scene,wake,featherFinish):undefined;
+ let at=testSwim?85.6:0,speed=1,playing=false,anchor=0,start=0,jump=0,queued=false;
+ const currentFilm=()=>({at:playing?clock(performance.now()):at,rate:speed,running:playing});
+ const localSound=bridgeAudio(currentFilm);
+ const labels=REACH_CHAPTERS.map(([t,caption])=>{
+  const button=document.createElement('button');
+  button.type='button';button.textContent=caption;
+  button.onclick=()=>{playing=false;at=t;localSound.stop();request();};
+  byId('chapters').append(button);return button;
+ });
+ dial.max=String(REACH_RUNTIME);
+ const stamp=(t:number)=>{
+  const s=Math.floor(t),ms=Math.floor((t-s)*100+.000001);
+  return [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(ms).padStart(2,'0');
+ };
+ function camera(t:number){
+  const c=reachCameraAt(t),motion=reachRecoil(t);
+  cam.position.set(...c.eye);cam.lookAt(v(...c.aim));cam.rotateX(motion.pitch);cam.rotateZ(motion.roll);
+  cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  key.target.position.set(c.aim[0],.31,c.aim[2]);
+  key.position.copy(key.target.position).add(direction);
+  return c;
+ }
+ function paint(t:number,frame=true){
+  const c=camera(t);
+  breeze.restore();actors.pose(t);
+  const physics=actors.physicalTime(t);
+  const wind=acting&&!flags.has('no-crown-wind')?1:0;
+  breeze.apply(physics,wind);
+  swimmer?.apply(physics,showSwim,wind);
+  distance.update(physics);
+  if(frame)renderer.render(scene,cam);
+  return c;
+ }
+ function buttons(){
+  toggle.textContent=playing?'暂停':at>=REACH_RUNTIME?'重播':'播放';
+  toggle.setAttribute('aria-pressed',String(playing));
+  output.value=stamp(at)+' / '+stamp(REACH_RUNTIME).slice(0,-3);dial.value=String(at);
+  let c=0;while(c<REACH_CHAPTERS.length-1&&at>=REACH_CHAPTERS[c+1][0])c++;
+  if(c!==jump){jump=c;labels.forEach((b,i)=>b.setAttribute('aria-current',String(i===jump)));}
+ }
+ function clock(now:number){return clamp(anchor+(now-start)*speed/1000,0,REACH_RUNTIME);}
+ function loop(t:number){
+  queued=false;
+  if(playing){at=clock(t);if(at>=REACH_RUNTIME)playing=false;}
+  localSound.sync(currentFilm());paint(at,!research);buttons();if(playing)request();
+ }
+ function request(){if(!queued){queued=true;requestAnimationFrame(loop);}}
+ toggle.onclick=()=>{
+  if(playing){at=clock(performance.now());playing=false;}
+  else{if(at>=REACH_RUNTIME)at=0;anchor=at;start=performance.now();playing=true;}
+  localSound.sync(currentFilm(),true);buttons();request();
+ };
+ choice.onchange=()=>{if(playing){at=clock(performance.now());anchor=at;start=performance.now();}speed=Number(choice.value);localSound.sync(currentFilm(),true);};
+ dial.oninput=()=>{playing=false;at=Number(dial.value);localSound.stop();request();};
+ new ResizeObserver(()=>{
+  const w=Math.max(1,stage.clientWidth),preferred=flags.has('review')?w:Math.min(2560,w*2.40);
+  const cells=Math.max(1,Math.floor(preferred/16));
+  renderer.setPixelRatio(1);renderer.setSize(cells*16,cells*9,false);
+  if(!research)request();
+ }).observe(stage);
+ if(testSwim){
+  const label=()=>{
+   testSwim.textContent=showSwim?'B · 有浮游，切到 A':'A · 原空镜，切到 B';
+   testSwim.setAttribute('aria-pressed',String(showSwim));
+  };
+  label();
+  testSwim.onclick=()=>{showSwim=!showSwim;label();request();};
+  byId('swim-replay').onclick=()=>{
+   at=anchor=85.6;start=performance.now();playing=true;choice.value='1';speed=1;
+   localSound.sync(currentFilm(),true);request();
+  };
+ }
+ const blocker=(p:T.Vector3,b:T.Object3D)=>{
+  const d=p.clone().sub(cam.position);
+  const ray=new T.Raycaster(cam.position,d.clone().normalize(),.04,Math.max(.04,d.length()-.05));
+  return ray.intersectObject(b,true)[0]?.object.name??null;
+ };
+ function sample(t:number,draw=true){
+  playing=false;at=clamp(t,0,REACH_RUNTIME);localSound.stop();
+  const c=paint(at,draw);buttons();scene.updateMatrixWorld(true);
+  const sites=swimmer?.bird.root.visible?[...actors.sites,swimmer.bird]:actors.sites;
+  const identities=sites.map(b=>{
+   const p=b.head.getWorldPosition(v()),ndc=p.clone().project(cam).toArray(),d=p.distanceTo(cam.position);
+   const bill=b.billWorld();
+   const seen=ndc[2]>-1&&ndc[2]<1&&Math.abs(ndc[0])<1&&Math.abs(ndc[1])<1;
+   return {n:b.root.name,head:p.toArray(),footHeight:b.root.position.y,d,ndc,seen,bill:bill.toArray(),
+    opaque:seen?blocker(p,distance.group):null};
+  });
+  return {t:at,camera:c,identities,near:identities.filter(a=>a.seen&&a.d<8.5&&!a.opaque).length};
+ }
+ (window as unknown as {reachReview:unknown}).reachReview={sample,audio:localSound.probe,
+  ...(swimmer&&flags.has('swim-audit')?{swim:(rays=true)=>{
+    if(!swimmer.bird.root.visible)return null;
+    const rig=swimmer.bird;
+    rig.root.updateMatrixWorld(true);
+    const head=rig.head.getWorldPosition(v()),bill=rig.billWorld();
+    const atPoint=(p:T.Vector3)=>({world:p.toArray(),ndc:p.clone().project(cam).toArray(),
+      distance:p.distanceTo(cam.position),opaque:rays?blocker(p,distance.group):null});
+    const soles=swimmer.legs.map(({foot,ankle})=>{
+     const box=new T.Box3().setFromObject(foot,true).expandByObject(ankle,true);
+     return {minY:box.min.y,maxY:box.max.y,position:foot.getWorldPosition(v()).toArray()};
+    });
+    return {head:atPoint(head),bill:atPoint(bill),tail:atPoint(rig.root.localToWorld(v(0,.35,-1.072))),
+     body:atPoint(rig.root.localToWorld(v(0,.88,-.21))),soles,
+     ground:distance.groundY(rig.root.position.x,rig.root.position.z)};
+   }}:{}),
+  ...(flags.has('crown-audit')?{crown:()=>breeze.measure()}:{}),metadata:{runtime:REACH_RUNTIME,site:art?'reach-art':'reach-block',
+  acting:acting?'new source modules mounted for integration checks, not independently passed on this set':'survey fallback'}};
+ stage.dataset.ready='true';buttons();if(!research)request();
+}catch(err){
+ byId('notice').textContent='宽河段需要 WebGL 2。若无法开启，请使用支持 WebGL 2 的浏览器。';
+ console.error(err);
+}

@@ -1,0 +1,13 @@
+import {build} from 'esbuild';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
+const entry='src/wing-review.ts';
+const out=await build({absWorkingDir:process.cwd(),entryPoints:[entry],bundle:true,write:false,format:'iife',target:'es2020',minify:true,legalComments:'inline'});
+const html=await readFile('wing-shake.html','utf8');
+const license=await readFile('node_modules/three/LICENSE','utf8');
+const source=out.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const result=html.replace('<script type="module" src="/'+entry+'"></script>',()=>'<script>'+source+'</script>');
+if(result===html)throw Error('Missing wing action preview entry');
+await mkdir('artifacts',{recursive:true});
+await writeFile('artifacts/夜鹭-三梳抖翅-原速与局部慢放.html',result+'\n<!-- '+license+' -->');

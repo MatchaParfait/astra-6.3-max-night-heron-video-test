@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沿水 · 伏走和骤舞</title>
+<style>
+:root{color-scheme:dark;background:#111915;color:#eeeae1;font:15px/1.55 system-ui,-apple-system,sans-serif;--line:#38453b;--muted:#a9b5a7;--gold:#d7b982}
+*{box-sizing:border-box}body{margin:0;padding:clamp(15px,3.4vw,48px) 14px}main{max-width:1080px;margin:auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+header p{margin:0;color:var(--gold);font-size:12px;letter-spacing:.12em}
+h1{font:600 clamp(25px,4.8vw,40px)/1.22 Georgia,"Songti SC",serif;margin:.22rem 0 0}
+.choices,.player{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#233129;border:1px solid var(--line);border-radius:5px;padding:6px 10px}
+button:hover,button[aria-pressed=true],select:hover{border-color:var(--gold)}
+#screen{border:1px solid var(--line);border-radius:6px;overflow:hidden;width:100%;aspect-ratio:16/9;background:#171d1a}
+canvas{display:block;width:100%;height:100%}.player{margin:12px 0}
+input{accent-color:var(--gold)}#scrub{flex:1;min-width:120px}output{min-width:8.2em;color:var(--muted);font:12px ui-monospace,monospace}
+#play{min-width:4.6em}#blur-control{font-size:13px;color:var(--muted);cursor:pointer}#blur-control[hidden]{display:none}
+#scene-caption{margin:.2em 0 .3em}small{color:var(--muted)}#status{color:#ffb7a6}#status:empty{display:none}
+</style>
+<main>
+  <header>
+    <div><p>沿水 / 同一只 3 号成鸟 · 动作小样</p><h1>伏走和骤舞</h1></div>
+    <div class="choices" aria-label="动作">
+      <button id="stalk" type="button" aria-pressed="true">暗泥伏走</button>
+      <button id="dance" type="button" aria-pressed="false">突然跳舞</button>
+    </div>
+  </header>
+  <div id="screen"></div>
+  <div class="player">
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <input id="scrub" type="range" aria-label="动作时间" min="0" max="13.28" value="0" step=".01">
+    <output id="time" for="scrub"></output>
+    <select id="rate" aria-label="倍速">
+      <option value=".5">0.5×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option><option value="3">3×</option>
+    </select>
+    <label id="blur-control" hidden><input id="blur" type="checkbox" checked> 翼尖短拖影</label>
+  </div>
+  <p id="scene-caption"></p>
+  <p id="status" role="status"></p>
+  <small>建议先看 1×，再拖动看支撑脚。骤舞约在 1.2 秒起，勾选可比较同一画面的局部动态模糊。无声，动作样地不是正片最终岸景。</small>
+</main>
+<script type="module" src="/src/feature/review-adult-action.ts"></script>
+</html>

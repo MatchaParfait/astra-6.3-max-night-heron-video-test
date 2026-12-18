@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沿水 · 池鹭头形 A/B</title>
+<style>
+:root{color-scheme:light;--paper:#e9ece0;--ink:#233633;--border:#b1b9a9;--quiet:#58655b;--mark:#7a4539;font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}
+main{max-width:1210px;padding:clamp(12px,2vh,24px) 14px 15px;margin:auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;margin:0 0 10px}
+h1{font:600 clamp(23px,3.7vw,37px)/1.15 "Songti SC","Noto Serif CJK SC",Georgia,serif;margin:3px 0}
+.kicker{letter-spacing:.15em;color:var(--mark);font-size:11px;font-weight:660}
+.desc{font-size:13px;color:var(--quiet);margin:3px 0 0}
+nav,.under,.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;background:none;color:var(--ink);white-space:nowrap;border:1px solid var(--border);border-radius:5px;padding:6px 11px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#3b5650}button[aria-pressed="true"]{background:#31514b;color:#fff;border-color:#31514b}
+#screen{position:relative;aspect-ratio:16/9;background:#b6bfb1;outline:1px solid var(--border);overflow:hidden}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.labels{pointer-events:none;position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.labels section{padding:16px clamp(12px,2.2vw,28px)}
+.labels section+section{border-left:1px solid #e3e9dd7a}
+.labels h2{margin:0;font-size:clamp(15px,1.9vw,25px);line-height:1.2;color:#203c37;font-weight:650}
+.labels section:first-child h2{color:#773d33}
+em{font:italic 13px/1.6 Georgia,serif;color:#44564f;white-space:nowrap}
+.labels small{display:block;color:#43544d;font-size:11px;margin-top:3px}
+#screen[data-mode="solo"] .labels section+section{display:none}
+#screen[data-mode="solo"] .labels{grid-template-columns:1fr}
+#screen[data-stack="true"][data-mode="compare"]{aspect-ratio:1/1.08}
+#screen[data-stack="true"][data-mode="compare"] .labels{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+#screen[data-stack="true"][data-mode="compare"] .labels section+section{border-left:0;border-top:1px solid #e3e9dd7a}
+#screen[data-stack="true"] .labels section{padding:8px 11px}
+#screen[data-stack="true"] em{display:none}
+#screen[data-stack="true"] .labels small{margin:0}
+.under{justify-content:space-between;gap:8px 12px;margin:12px 0 0}
+.hint{font-size:12px;color:var(--quiet);margin:9px 0 0}
+#neck{width:94px;accent-color:#7a4539}#neck:disabled{opacity:.26}
+output{min-width:32px;font-size:12px;font-variant-numeric:tabular-nums}
+#notice{position:absolute;top:43%;width:100%;text-align:center;color:#384645;pointer-events:none}
+#notice:empty{display:none}summary{cursor:pointer}details{font-size:12px;color:var(--quiet);margin-top:7px}
+a{color:#2d5e56}
+@media(max-width:520px){button{font-size:12px;padding:5px 7px}nav,.group{gap:4px}header{gap:6px}.under{margin-top:9px}.desc{font-size:12px}}
+@media(max-height:940px) and (min-width:790px){main{max-width:min(1210px, calc((100vh - 187px)*16/9 + 28px))}}
+</style></head>
+<body><main>
+<header><div><div class="kicker">沿水 / 独立建模</div><h1>池鹭 · 头形对照</h1>
+<p class="desc">体长标尺选 47 cm 对 62 cm，脚踩同一水平面。两边都用同一机位和灯光。</p></div>
+<nav aria-label="旋转预设"><button data-view="side">侧面</button><button data-view="front">正面</button>
+<button data-view="rear">背侧</button><button data-view="profile">正侧近看</button><button data-view="oblique">前斜近看</button></nav></header>
+<div id="screen" data-mode="compare"><div class="labels">
+<section><h2>池鹭</h2><em>Ardeola bacchus</em><small>繁殖羽 · 47 cm 标尺</small></section>
+<section><h2>夜鹭</h2><em>Nycticorax nycticorax</em><small>成年 · 62 cm 标尺</small></section></div>
+<p id="notice" role="status">模型加载中…</p></div>
+<div class="under"><div class="group">
+<button data-head="reference">修订头形</button><button data-head="baseline">原版头形</button>
+</div><div class="group">
+<button id="pair" aria-pressed="true">体型对照</button><button id="solo">池鹭单看</button>
+<button id="light">切到宽河段灯光</button><button id="reset">恢复默认</button></div>
+<div class="group"><label for="neck">轻展颈（单看）</label><input type="range" id="neck" min="0" max="100" step="1" value="0" disabled>
+<output id="neck-value" for="neck">0%</output></div></div>
+<p class="hint">拖动旋转，滚轮缩放。<span id="refnote">中性灯光</span> · <span id="current-head">修订头形</span>。切换头形时镜头、灯光与体型标尺不变。</p>
+<details><summary>体长与实拍依据</summary>
+<p>池鹭 42–52 cm：<a href="https://avifauna.hkbws.org.hk/species/0170/022900">香港观鸟会</a>。夜鹭 58–66 cm：<a href="https://www.allaboutbirds.org/guide/Black-crowned_Night_Heron/id">康奈尔鸟类学实验室</a>。标尺用于比较喙至尾的三维距离，不等同于站立高度。本次只修头形；可和 <a href="https://commons.wikimedia.org/wiki/File:Summer_Look_(5658726939).jpg">繁殖羽实拍中的侧脸</a> 对照。</p>
+</details></main><script type="module" src="/src/pond-heron-review.ts"></script>
+</body></html>

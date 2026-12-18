@@ -1,0 +1,25 @@
+{
+  "name": "astra-6.3-max-night-heron-video-test",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && npm run build:offline",
+    "preview": "vite preview --host 127.0.0.1",
+    "build:offline": "node scripts/wetland-explorer.mjs --dry dist/along-the-water-silent.html"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "5.9.3",
+    "vite": "7.2.2",
+    "esbuild": "0.25.12"
+  },
+  "description": "沿水：用代码制作的夜鹭一镜到底短片与可自由探索的湿地。",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

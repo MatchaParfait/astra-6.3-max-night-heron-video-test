@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水边有五团东西 · 河岸走位审查</title>
+<style>
+:root{color-scheme:dark;background:#0e1920;color:#f2e8d6;font:15px system-ui,sans-serif}
+body{margin:0;display:grid;min-height:100dvh;place-items:center}
+main{width:min(100vw,calc((100dvh - 110px)*16/9))}
+header,footer{display:flex;align-items:center;gap:1rem;height:55px;padding:0 1rem}
+header span:last-child,output{margin-left:auto;font:13px ui-monospace,monospace;color:#d4be96}
+button{border:1px solid #72817f;border-radius:5px;background:#1a2c35;padding:.36em .75em;cursor:pointer}
+button:is(:focus-visible,:hover){border-color:#d4be96;color:#d4be96}
+input{flex:1;accent-color:#edb66d;min-width:0}
+canvas{display:block;aspect-ratio:16/9;width:100%}
+.capture :is(header,footer){display:none}
+.capture main{width:100vw}
+@media(max-width:600px){header,footer{gap:.5em;padding:0 .5rem}header span:last-child{display:none}}
+</style>
+</head>
+<body><main>
+<header><strong>水边有五团东西</strong><span>河岸走位审查</span><span>02 / CAMERA STUDY</span></header>
+<div id="screen"></div>
+<footer><button id="play">播放</button><input aria-label="镜头位置" type="range" id="scrub" min="0" step=".01" value="0"><output>0.00 s</output></footer>
+</main>
+<script type="module" src="/src/blockout.ts"></script>
+</body></html>

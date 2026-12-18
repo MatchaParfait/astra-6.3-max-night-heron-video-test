@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+review-out/
+media/
+artifacts/
+__pycache__/
+.venv/
+*.mp4
+*.webm
+*.gif
+*.zip
+.DS_Store
+/node_modules
+/media
